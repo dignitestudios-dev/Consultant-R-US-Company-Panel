@@ -16,7 +16,8 @@ export function getPasswordStrength(pw: string) {
   return {
     score,
     max: 5,
-    color: COLORS[score] ?? COLORS[0],
+    // score runs 1-5 once anything counts, so the last colour belongs to a full score
+    color: COLORS[Math.max(score - 1, 0)],
     met,
     lengthOk: pw.length >= PASSWORD_MIN,
   };

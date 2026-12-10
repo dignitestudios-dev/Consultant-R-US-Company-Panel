@@ -97,7 +97,8 @@ export function CompanyProfileForm({
       else next.licence = validateProof(licence) ?? undefined;
     }
     setFileErrors(next);
-    if (Object.keys(next).length) return;
+    // A valid file leaves its key set to undefined, so check the messages, not the keys.
+    if (next.picture || next.licence) return;
     mutation.mutate(
       { mode, values: v, files: { picture, licence, removePicture: false } },
       {
@@ -243,7 +244,10 @@ export function CompanyProfileForm({
                 hint={`${PICTURE_HINT}. Optional.`}
                 validate={validatePicture}
                 file={picture}
-                onChange={setPicture}
+                onChange={(file) => {
+                  setPicture(file);
+                  setFileErrors((prev) => ({ ...prev, picture: undefined }));
+                }}
                 error={fileErrors.picture}
               />
               <FileUpload
@@ -254,7 +258,10 @@ export function CompanyProfileForm({
                 hint={PROOF_HINT}
                 validate={validateProof}
                 file={licence}
-                onChange={setLicence}
+                onChange={(file) => {
+                  setLicence(file);
+                  setFileErrors((prev) => ({ ...prev, licence: undefined }));
+                }}
                 error={fileErrors.licence}
               />
             </div>
